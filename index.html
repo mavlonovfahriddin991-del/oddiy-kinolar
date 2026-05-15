@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CineVault — Kinolar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --card: #1a1a26;
+      --border: #2a2a3e;
+      --accent: #e8b84b;
+      --accent2: #ff5c5c;
+      --text: #f0f0f8;
+      --muted: #7070a0;
+      --glass: rgba(255,255,255,0.04);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 70px;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-shadow: 0 0 30px rgba(232,184,75,0.4);
+    }
+
+    .logo span { color: var(--text); }
+
+    nav { display: flex; gap: 2rem; align-items: center; }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: var(--text); }
+
+    /* ADD BUTTON (top right corner) */
+    .btn-add-corner {
+      position: fixed;
+      bottom: 2.5rem;
+      right: 2.5rem;
+      z-index: 200;
+      background: var(--accent);
+      color: #0a0a0f;
+      border: none;
+      border-radius: 50px;
+      padding: 1rem 1.6rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 30px rgba(232,184,75,0.4);
+      transition: all 0.2s;
+    }
+
+    .btn-add-corner:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 8px 40px rgba(232,184,75,0.55);
+    }
+
+    .btn-add-corner svg { width: 18px; height: 18px; }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      padding: 6rem 2.5rem 4rem;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 400px;
+      background: radial-gradient(ellipse, rgba(232,184,75,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 8vw, 6rem);
+      letter-spacing: 5px;
+      line-height: 1;
+      position: relative;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero p {
+      color: var(--muted);
+      margin-top: 1rem;
+      font-size: 1.05rem;
+      font-weight: 300;
+      letter-spacing: 0.3px;
+    }
+
+    /* SEARCH */
+    .search-bar {
+      max-width: 500px;
+      margin: 2.5rem auto 0;
+      position: relative;
+    }
+
+    .search-bar input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 0.85rem 1.5rem 0.85rem 3rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-bar input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(232,184,75,0.1);
+    }
+
+    .search-bar input::placeholder { color: var(--muted); }
+
+    .search-icon {
+      position: absolute;
+      left: 1.1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      width: 18px;
+      height: 18px;
+    }
+
+    /* FILTER TABS */
+    .filters {
+      display: flex;
+      gap: 0.6rem;
+      padding: 0 2.5rem;
+      margin-top: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 50px;
+      padding: 0.45rem 1.1rem;
+      font-size: 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent);
+      color: #0a0a0f;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* SECTION TITLE */
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 3px;
+      padding: 2.5rem 2.5rem 1.2rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* GRID */
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.5rem;
+      padding: 0 2.5rem 5rem;
+    }
+
+    /* CARD */
+    .movie-card {
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+      position: relative;
+      animation: fadeIn 0.4s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .movie-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      border-color: var(--accent);
+    }
+
+    .movie-thumb {
+      position: relative;
+      aspect-ratio: 2/3;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .movie-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s;
+    }
+
+    .movie-card:hover .movie-thumb img { transform: scale(1.06); }
+
+    .thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 1rem;
+      background: linear-gradient(145deg, #1e1b4b, #312e81, #1e3a5f);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .thumb-placeholder::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 30% 30%, rgba(232,184,75,0.15), transparent 60%),
+                  radial-gradient(ellipse at 70% 70%, rgba(99,102,241,0.2), transparent 60%);
+    }
+
+    .thumb-placeholder .ph-icon {
+      width: 50px; height: 50px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 1;
+    }
+
+    .thumb-placeholder .ph-icon svg { width: 26px; height: 26px; color: var(--accent); }
+    .thumb-placeholder .ph-name { position: relative; z-index: 1; line-height: 1.3; }
+
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .movie-card:hover .play-overlay { opacity: 1; }
+
+    .play-circle {
+      width: 56px;
+      height: 56px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0.8);
+      transition: transform 0.25s;
+    }
+
+    .movie-card:hover .play-circle { transform: scale(1); }
+
+    .play-circle svg { width: 22px; height: 22px; color: #0a0a0f; margin-left: 3px; }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--accent2);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .movie-info {
+      padding: 1rem 1rem 1.1rem;
+    }
+
+    .movie-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 0.4rem;
+    }
+
+    .movie-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .movie-genre {
+      background: var(--surface);
+      border-radius: 4px;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.75rem;
+      border: 1px solid var(--border);
+    }
+
+    .star { color: var(--accent); font-size: 0.85rem; }
+
+    .views {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .views svg { width: 13px; height: 13px; opacity: 0.7; }
+
+    /* DELETE BTN */
+    .btn-delete {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255,92,92,0.85);
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 10;
+    }
+
+    .movie-card:hover .btn-delete { opacity: 1; }
+    .btn-delete svg { width: 14px; height: 14px; color: white; }
+
+    /* EMPTY STATE */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 5rem 2rem;
+      color: var(--muted);
+    }
+
+    .empty-state svg { width: 64px; height: 64px; opacity: 0.3; margin-bottom: 1rem; }
+    .empty-state h3 { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text); }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* MODAL OVERLAY */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ADD MODAL */
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.2rem;
+      width: 90%;
+      max-width: 480px;
+      transform: translateY(30px);
+      transition: transform 0.3s;
+    }
+
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 3px;
+      margin-bottom: 1.6rem;
+      color: var(--accent);
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--accent);
+    }
+
+    .form-group input::placeholder { color: var(--muted); }
+
+    .form-group select option { background: var(--surface); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .modal-actions { display: flex; gap: 0.8rem; margin-top: 1.8rem; }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #0a0a0f;
+      border: none;
+      border-radius: 10px;
+      padding: 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 0.85rem 1.5rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover { color: var(--text); border-color: var(--text); }
+
+    /* VIDEO PLAYER MODAL */
+    .player-modal {
+      background: #000;
+      border-radius: 16px;
+      width: 95%;
+      max-width: 900px;
+      overflow: hidden;
+      position: relative;
+      transform: scale(0.9);
+      transition: transform 0.3s;
+    }
+
+    .modal-overlay.open .player-modal { transform: scale(1); }
+
+    .player-header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: 1rem 1.2rem;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .player-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: white;
+    }
+
+    .btn-close {
+      background: rgba(255,255,255,0.1);
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      transition: background 0.2s;
+    }
+
+    .btn-close:hover { background: rgba(255,255,255,0.2); }
+    .btn-close svg { width: 18px; height: 18px; }
+
+    #player-iframe {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border: none;
+      display: block;
+    }
+
+    /* STATS BAR */
+    .stats-bar {
+      display: flex;
+      gap: 2rem;
+      padding: 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+    }
+
+    .stat { text-align: center; }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      color: var(--accent);
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 0.2rem;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    /* PAYMENT MODAL */
+    .payment-modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      width: 90%;
+      max-width: 420px;
+      transform: translateY(30px) scale(0.97);
+      transition: transform 0.3s;
+      text-align: center;
+    }
+    .modal-overlay.open .payment-modal { transform: translateY(0) scale(1); }
+
+    .payment-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, #e8b84b22, #e8b84b44);
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+    .payment-icon svg { width: 38px; height: 38px; color: var(--accent); }
+
+    .payment-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 3px;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .payment-movie-name {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    .payment-price-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .payment-price-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+    }
+
+    .payment-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      letter-spacing: 3px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .payment-price span {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0;
+    }
+
+    .payment-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    .btn-pay {
+      width: 100%;
+      background: linear-gradient(135deg, #e8b84b, #f0c84b);
+      color: #0a0a0f;
+      border: none;
+      border-radius: 12px;
+      padding: 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 0.8rem;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+
+    .btn-pay:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(232,184,75,0.4); }
+    .btn-pay svg { width: 18px; height: 18px; }
+
+    .btn-cancel-pay {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 0.75rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-cancel-pay:hover { color: var(--text); border-color: var(--text); }
+
+    .payment-secure {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0.4rem;
+      margin-top: 1.2rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+    .payment-secure svg { width: 13px; height: 13px; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Cine<span>Vault</span></div>
+  <nav>
+    <a href="#">Bosh sahifa</a>
+    <a href="#">Janrlar</a>
+    <a href="#">Top kinolar</a>
+    <a href="#">Yangilar</a>
+  </nav>
+  <div style="color:var(--muted); font-size:0.85rem;">🎬 Kinolar sayt</div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <h1>BARCHA <em>KINOLAR</em><br>BIR JOYDA</h1>
+  <p>O'zingizga yoqqan kinoni qo'shing va tomosha qiling</p>
+  <div class="search-bar">
+    <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+    </svg>
+    <input type="text" id="search-input" placeholder="Kino nomi bo'yicha qidiring..." oninput="filterMovies()"/>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-num" id="total-count">0</div>
+    <div class="stat-label">Jami kinolar</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num" id="genre-count">0</div>
+    <div class="stat-label">Janrlar</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">HD</div>
+    <div class="stat-label">Sifat</div>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters" id="filters">
+  <button class="filter-btn active" onclick="setFilter('Barchasi', this)">Barchasi</button>
+</div>
+
+<!-- MOVIES -->
+<div class="section-title">KINOLAR KOLLEKSIYASI</div>
+<div class="movies-grid" id="movies-grid">
+  <div class="empty-state">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 16h4m10 0h4M4 20h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z"/>
+    </svg>
+    <h3>Hali kino yo'q</h3>
+    <p>Pastdagi "+" tugmasini bosib kino qo'shing</p>
+  </div>
+</div>
+
+<!-- FLOATING ADD BUTTON -->
+<button class="btn-add-corner" onclick="openAddModal()">
+  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 5v14M5 12h14"/>
+  </svg>
+  Kino qo'shish
+</button>
+
+<!-- ADD MOVIE MODAL -->
+<div class="modal-overlay" id="add-modal-overlay" onclick="handleOverlayClick(event, 'add')">
+  <div class="modal">
+    <h2>🎬 Kino Qo'shish</h2>
+
+    <div class="form-group">
+      <label>Kino nomi *</label>
+      <input type="text" id="movie-title" placeholder="Masalan: Inception"/>
+    </div>
+
+    <div class="form-group">
+      <label>Video URL (YouTube, mp4 yoki boshqa link) *</label>
+      <input type="text" id="movie-url" placeholder="https://www.youtube.com/watch?v=..."/>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Janr</label>
+        <select id="movie-genre">
+          <option value="Drama">Drama</option>
+          <option value="Komediya">Komediya</option>
+          <option value="Triller">Triller</option>
+          <option value="Fantastika">Fantastika</option>
+          <option value="Jangari">Jangari</option>
+          <option value="Romantik">Romantik</option>
+          <option value="Qo'rqinchli">Qo'rqinchli</option>
+          <option value="Animatsiya">Animatsiya</option>
+          <option value="Tarixiy">Tarixiy</option>
+          <option value="Boshqa">Boshqa</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Yil</label>
+        <input type="number" id="movie-year" placeholder="2024" min="1900" max="2030"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Poster URL (ixtiyoriy)</label>
+      <input type="text" id="movie-poster" placeholder="https://image.tmdb.org/..."/>
+    </div>
+
+    <div class="form-group">
+      <label>Reyting (1–10)</label>
+      <input type="number" id="movie-rating" placeholder="8.5" min="1" max="10" step="0.1"/>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeAddModal()">Bekor qilish</button>
+      <button class="btn-primary" onclick="addMovie()">✓ Qo'shish</button>
+    </div>
+  </div>
+</div>
+
+<!-- PLAYER MODAL -->
+<div class="modal-overlay" id="player-modal-overlay" onclick="handleOverlayClick(event, 'player')">
+  <div class="player-modal">
+    <div class="player-header">
+      <div class="player-title" id="player-title">Kino nomi</div>
+      <button class="btn-close" onclick="closePlayer()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <iframe id="player-iframe" allowfullscreen allow="autoplay; fullscreen"></iframe>
+  </div>
+</div>
+
+<script>
+  let movies = JSON.parse(localStorage.getItem('cinevault_movies') || '[]');
+  let currentFilter = 'Barchasi';
+
+  function saveMovies() {
+    localStorage.setItem('cinevault_movies', JSON.stringify(movies));
+  }
+
+  function openAddModal() {
+    document.getElementById('add-modal-overlay').classList.add('open');
+  }
+
+  function closeAddModal() {
+    document.getElementById('add-modal-overlay').classList.remove('open');
+    clearForm();
+  }
+
+  function clearForm() {
+    ['movie-title','movie-url','movie-poster','movie-year','movie-rating'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
+
+  function handleOverlayClick(e, type) {
+    if (e.target === e.currentTarget) {
+      if (type === 'add') closeAddModal();
+      else closePlayer();
+    }
+  }
+
+  function getYouTubeId(url) {
+    const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
+    return m ? m[1] : null;
+  }
+
+  function getAutoThumbnail(url) {
+    const ytId = getYouTubeId(url);
+    if (ytId) return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+    return null;
+  }
+
+  function convertUrl(url) {
+    // YouTube watch -> embed
+    let yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s]+)/);
+    if (yt) return `https://www.youtube.com/embed/${yt[1]}?autoplay=1`;
+    // Already embed
+    if (url.includes('youtube.com/embed')) return url + (url.includes('?') ? '&autoplay=1' : '?autoplay=1');
+    // mp4 or other direct
+    return url;
+  }
+
+  function isDirectVideo(url) {
+    return url.match(/\.(mp4|webm|ogg|mov)(\?|$)/i);
+  }
+
+  function addMovie() {
+    const title = document.getElementById('movie-title').value.trim();
+    const url   = document.getElementById('movie-url').value.trim();
+    const genre = document.getElementById('movie-genre').value;
+    const year  = document.getElementById('movie-year').value || new Date().getFullYear();
+    const poster= document.getElementById('movie-poster').value.trim();
+    const rating= parseFloat(document.getElementById('movie-rating').value) || null;
+
+    if (!title) { alert("Kino nomini kiriting!"); return; }
+    if (!url)   { alert("Video URL kiriting!"); return; }
+
+    const movie = {
+      id: Date.now(),
+      title, url, genre,
+      year: parseInt(year),
+      poster, rating,
+      added: new Date().toISOString(),
+      views: 0
+    };
+
+    movies.unshift(movie);
+    saveMovies();
+    closeAddModal();
+    renderMovies();
+    updateStats();
+    updateFilters();
+  }
+
+  function deleteMovie(id, e) {
+    e.stopPropagation();
+    if (!confirm("Bu kinoni o'chirasizmi?")) return;
+    movies = movies.filter(m => m.id !== id);
+    saveMovies();
+    renderMovies();
+    updateStats();
+    updateFilters();
+  }
+
+  let pendingMovie = null;
+
+  function playMovie(movie) {
+    // To'lov modalini ko'rsatish
+    pendingMovie = movie;
+    document.getElementById('pay-movie-name').textContent = '"' + movie.title + '"';
+    document.getElementById('payment-modal-overlay').classList.add('open');
+  }
+
+  function handlePaymentOverlay(e) {
+    if (e.target === e.currentTarget) closePaymentModal();
+  }
+
+  function closePaymentModal() {
+    document.getElementById('payment-modal-overlay').classList.remove('open');
+    pendingMovie = null;
+  }
+
+  function confirmPayment() {
+    if (!pendingMovie) return;
+    const movie = pendingMovie;
+    closePaymentModal();
+
+    // Ko'rishlar sonini oshirish
+    const idx = movies.findIndex(m => m.id === movie.id);
+    if (idx !== -1) {
+      movies[idx].views = (movies[idx].views || 0) + 1;
+      saveMovies();
+      renderMovies();
+    }
+
+    if (isDirectVideo(movie.url)) {
+      document.getElementById('player-title').textContent = movie.title;
+      const el = document.getElementById('player-iframe');
+      if (el) {
+        el.outerHTML = `<video id="player-iframe" controls autoplay style="width:100%;aspect-ratio:16/9;background:#000;display:block;" src="${movie.url}"></video>`;
+      }
+      document.getElementById('player-modal-overlay').classList.add('open');
+    } else {
+      window.open(movie.url, '_blank');
+    }
+  }
+
+  function closePlayer() {
+    document.getElementById('player-modal-overlay').classList.remove('open');
+    // Reset iframe/video
+    const el = document.getElementById('player-iframe');
+    if (el) {
+      if (el.tagName === 'VIDEO') {
+        el.pause();
+        el.src = '';
+      } else {
+        el.src = '';
+      }
+    }
+  }
+
+  function setFilter(genre, btn) {
+    currentFilter = genre;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMovies();
+  }
+
+  function filterMovies() {
+    renderMovies();
+  }
+
+  function getFilteredMovies() {
+    const search = (document.getElementById('search-input')?.value || '').toLowerCase();
+    return movies.filter(m => {
+      const matchGenre = currentFilter === 'Barchasi' || m.genre === currentFilter;
+      const matchSearch = !search || m.title.toLowerCase().includes(search);
+      return matchGenre && matchSearch;
+    });
+  }
+
+  function renderMovies() {
+    const grid = document.getElementById('movies-grid');
+    const filtered = getFilteredMovies();
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+              d="M7 4v16M17 4v16M3 8h4m10 0h4M3 16h4m10 0h4M4 20h16a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z"/>
+          </svg>
+          <h3>${movies.length === 0 ? 'Hali kino yo\'q' : 'Hech narsa topilmadi'}</h3>
+          <p>${movies.length === 0 ? 'Pastdagi "+" tugmasini bosib kino qo\'shing' : 'Boshqa so\'z bilan qidiring'}</p>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map((m, i) => `
+      <div class="movie-card" onclick="playMovie(${JSON.stringify(m).replace(/"/g, '&quot;')})"
+           style="animation-delay:${i * 0.06}s">
+        <div class="movie-thumb">
+          ${(function(){
+            const thumb = m.poster || getAutoThumbnail(m.url);
+            const ph = `<div class="thumb-placeholder"><div class="ph-icon"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.277A1 1 0 0 1 21 8.623v6.754a1 1 0 0 1-1.447.9L15 14M3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/></svg></div><span class="ph-name">${m.title}</span></div>`;
+            if (thumb) {
+              return `<img src="${thumb}" alt="${m.title}" style="width:100%;height:100%;object-fit:cover;transition:transform 0.4s;" onerror="this.style.display='none';this.nextSibling.style.display='flex'">${ph.replace('class="thumb-placeholder"','class="thumb-placeholder" style="display:none"')}`;
+            }
+            return ph;
+          })()}
+          <div class="play-overlay">
+            <div class="play-circle">
+              <svg fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="badge">${m.genre}</div>
+        </div>
+        <div class="movie-info">
+          <div class="movie-title">${m.title}</div>
+          <div class="movie-meta">
+            <span>${m.year}</span>
+            ${m.rating ? `<span class="star">★ ${m.rating}</span>` : ''}
+          </div>
+          <div class="movie-meta" style="margin-top:0.35rem;">
+            <span class="views">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              ${m.views || 0} marta ko'rilgan
+            </span>
+          </div>
+        </div>
+        <button class="btn-delete" onclick="deleteMovie(${m.id}, event)" title="O'chirish">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>`).join('');
+  }
+
+  function updateStats() {
+    document.getElementById('total-count').textContent = movies.length;
+    const genres = new Set(movies.map(m => m.genre));
+    document.getElementById('genre-count').textContent = genres.size;
+  }
+
+  function updateFilters() {
+    const genres = [...new Set(movies.map(m => m.genre))];
+    const container = document.getElementById('filters');
+    container.innerHTML = `<button class="filter-btn ${currentFilter === 'Barchasi' ? 'active' : ''}"
+      onclick="setFilter('Barchasi', this)">Barchasi</button>` +
+      genres.map(g => `<button class="filter-btn ${currentFilter === g ? 'active' : ''}"
+        onclick="setFilter('${g}', this)">${g}</button>`).join('');
+  }
+
+  // Keyboard ESC
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closePlayer();
+      closeAddModal();
+      closePaymentModal();
+    }
+  });
+
+  // Init
+  renderMovies();
+  updateStats();
+  updateFilters();
+</script>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="payment-modal-overlay" onclick="handlePaymentOverlay(event)">
+  <div class="payment-modal">
+    <div class="payment-icon">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+          d="M15 10l4.553-2.277A1 1 0 0 1 21 8.623v6.754a1 1 0 0 1-1.447.9L15 14M3 8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z"/>
+      </svg>
+    </div>
+    <div class="payment-title">Kinoni ko'rish</div>
+    <span class="payment-movie-name" id="pay-movie-name"></span>
+
+    <div class="payment-price-box">
+      <div class="payment-price-label">Narx</div>
+      <div class="payment-price">30 000 <span>so'm</span></div>
+      <div class="payment-desc">Bir martalik to'lov · Cheksiz ko'rish</div>
+    </div>
+
+    <button class="btn-pay" onclick="confirmPayment()">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3z"/>
+      </svg>
+      To'lov qilish va ko'rish
+    </button>
+    <button class="btn-cancel-pay" onclick="closePaymentModal()">Bekor qilish</button>
+
+    <div class="payment-secure">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      Xavfsiz to'lov tizimi
+    </div>
+  </div>
+</div>
+</body>
+</html>
